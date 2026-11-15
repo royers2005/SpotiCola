@@ -1,1 +1,26 @@
-{"id":"/","name":"SpotiCola · Rockola compartida","short_name":"SpotiCola","start_url":"/","scope":"/","display":"standalone","background_color":"#111510","theme_color":"#111510","lang":"es","description":"Tu sala musical compartida por 24 horas","icons":[{"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "id": "/",
+  "name": "SpotiCola · Rockola compartida",
+  "short_name": "SpotiCola",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#111510",
+  "theme_color": "#111510",
+  "lang": "es",
+  "description": "Tu sala musical compartida por 24 horas",
+  "icons": [
+    {
+      "purpose": "any",
+      "type": "image/png",
+      "sizes": "192x192",
+      "src": "/icon-192.png"
+    },
+    {
+      "purpose": "any",
+      "type": "image/png",
+      "sizes": "512x512",
+      "src": "/icon-512.png"
+    }
+  ]
+}

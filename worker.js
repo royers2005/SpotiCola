@@ -3,7 +3,7 @@ const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control
 export async function handle(request,env,now=Date.now()){
  const u=new URL(request.url),p=u.pathname;
  try{
- if(!p.startsWith('/api/')){const key=p==='/'?'/index.html':p;const body=assets[key];if(!body)return new Response('No encontrado',{status:404});const ext=key.split('.').pop();return new Response(body,{headers:{'Content-Type':({html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css',webmanifest:'application/manifest+json',svg:'image/svg+xml'})[ext]||'text/plain','Cache-Control':key==='/sw.js'?'no-cache':'public, max-age=60','Referrer-Policy':'strict-origin-when-cross-origin'}});}
+ if(!p.startsWith('/api/')){const key=p==='/'?'/index.html':p;const body=assets[key];if(!body)return new Response('No encontrado',{status:404});const ext=key.split('.').pop();return new Response(ext==='png'?Uint8Array.from(atob(body),c=>c.charCodeAt(0)):body,{headers:{'Content-Type':({html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css',webmanifest:'application/manifest+json',svg:'image/svg+xml',png:'image/png'})[ext]||'text/plain','Cache-Control':key==='/sw.js'?'no-cache':'public, max-age=60','Referrer-Policy':'strict-origin-when-cross-origin'}});}
  if(request.method==='POST'&&request.headers.get('Origin')&&request.headers.get('Origin')!==u.origin)return json({error:'Origen inválido'},403);
  const db=env.DB;
  if(p==='/api/rooms'&&request.method==='POST'){
