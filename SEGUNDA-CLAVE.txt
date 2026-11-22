@@ -1,0 +1,19 @@
+PRUEBA CON SEGUNDA CLAVE OFICIAL DE YOUTUBE
+Edita .env en esta carpeta. Conserva tu YOUTUBE_API_KEY existente.
+Agrega tu segunda clave en:
+YOUTUBE_API_KEY_SECONDARY=
+
+Selecciona el modo:
+YOUTUBE_SEARCH_MODE=auto
+auto: usa la principal y pasa a la secundaria si YouTube confirma cuota agotada.
+primary: usa solo la principal.
+secondary: usa solo la secundaria, para probarla sin agotar la primera.
+
+Reinicia con detener.bat e iniciar.bat despues de editar .env.
+El panel privado muestra si cada clave esta configurada y el modo activo; nunca muestra las claves.
+Las respuestas de busqueda indican cuando se ha usado la secundaria.
+La cache dura 5 minutos y se separa por claves y modo, para no confundir las pruebas.
+Si una clave devuelve un error de configuracion o acceso, se informa sin confundirlo con cuota agotada.
+Si ambas agotan cuota, se informa; la cola y el control de reproduccion siguen disponibles.
+Las claves del mismo proyecto comparten cuota. Esta prueba no garantiza una cuota adicional.
+No compartas .env ni pegues las claves en el chat.

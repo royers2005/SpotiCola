@@ -1,0 +1,54 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Firma del APK: el mismo keystore permite instalar actualizaciones encima de la versión anterior.
+def ksProps = new Properties()
+def ksFile = rootProject.file('keystore/keystore.properties')
+if (ksFile.exists()) ksFile.withInputStream { ksProps.load(it) }
+
+android {
+    namespace 'com.spoticola.local'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.spoticola.local'
+        minSdk 21
+        targetSdk 34
+        // Los define build-inside.sh (version.properties): cada compilación es una versión nueva.
+        versionCode((project.findProperty('appVersionCode') ?: '1') as Integer)
+        versionName(project.findProperty('appVersionName') ?: '1.0.0')
+        // Servidor por defecto (opcional): ./gradlew assembleRelease -PdefaultServer=http://192.168.0.10:3217
+        buildConfigField 'String', 'DEFAULT_SERVER', "\"${project.findProperty('defaultServer') ?: ''}\""
+    }
+
+    buildFeatures { buildConfig true }
+
+    signingConfigs {
+        release {
+            if (ksFile.exists()) {
+                storeFile rootProject.file("keystore/${ksProps['storeFile']}")
+                storePassword ksProps['storePassword']
+                keyAlias ksProps['keyAlias']
+                keyPassword ksProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}

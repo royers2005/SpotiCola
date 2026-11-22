@@ -1,0 +1,38 @@
+SpotiCola Local - app para TV y tablet Android
+
+Instalar
+1. En la TV o tablet, instalar la app "Downloader" y permitirle "instalar apps desconocidas".
+2. En Downloader escribir https://spoticola.haciendaerp.com/apk e instalar.
+   (En un servidor del local: http://IP-de-la-PC:3217/apk. También sirve un pendrive o "adb install spoticola-local.apk".)
+3. Abrir "SpotiCola Local". Se conecta sola a https://spoticola.haciendaerp.com.
+   Para usar el servidor del local: Atrás -> Cambiar servidor, marcar "Conectarme por red local"
+   (lo busca solo por UDP 41235, o se escribe http://IP:3217) y Conectar.
+
+Vincular
+1. La pantalla muestra un código. En el panel, vincular el equipo con ese código.
+2. En el panel se elige el rol: TV (reproduce la sala) o Tótem (los clientes piden canciones tocando la pantalla).
+   El cambio llega solo; no hace falta tocar el equipo.
+
+Tótem (modo kiosco)
+- Con el rol Tótem la app se bloquea: Atrás, Inicio y Menú no salen y no se abren otras páginas.
+- Bloqueo total (recomendado en tablets de clientes): con la tablet recién reseteada, sin cuentas de Google,
+  con depuración USB activada y la app instalada, ejecutar en la PC:
+    adb shell dpm set-device-owner com.spoticola.local/.AdminReceiver
+  Sin este paso se usa "fijar pantalla" de Android, que pide confirmar y se puede quitar.
+- Para quitar el propietario más adelante: Ajustes -> Restablecer de fábrica.
+
+Salir del tótem
+- Mantener apretada 5 segundos la esquina superior izquierda (o el botón Atrás), escribir el PIN del panel.
+- El PIN se verifica en el servidor: sin conexión no se puede salir.
+- Tras desbloquear se abre el menú (Recargar / Cambiar servidor / Actualizar / Salir).
+  A los 10 minutos, o al recargar, el tótem se vuelve a bloquear solo.
+
+Actualizaciones
+- La app revisa /api/app/version al abrir y cada 6 horas, o con Menú -> Actualizar la app.
+- Basta con reemplazar public/app/spoticola-local.apk por uno nuevo firmado con la misma clave.
+
+Recompilar el APK (requiere Docker, no Android Studio)
+- Ejecutar android-tv\build-apk.cmd  -> genera public\app\spoticola-local.apk
+- Opcional: android-tv\build-apk.cmd http://192.168.0.10:3217  cambia el servidor de fábrica.
+- La primera vez crea la firma en android-tv\keystore\. Guardarla y no borrarla:
+  sin ella los equipos no aceptan actualizaciones (habría que desinstalar y reinstalar).

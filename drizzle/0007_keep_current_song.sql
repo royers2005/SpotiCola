@@ -1,0 +1,1 @@
+INSERT OR IGNORE INTO songs(id,room,video,title,created) SELECT json_extract(current,'$.id'),id,json_extract(current,'$.video'),json_extract(current,'$.title'),json_extract(current,'$.created') FROM rooms WHERE current IS NOT NULL AND json_valid(current) AND json_extract(current,'$.id') IS NOT NULL;

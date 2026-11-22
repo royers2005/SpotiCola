@@ -1,0 +1,11 @@
+node_modules
+dist
+.git
+.env
+.env.*
+.runtime
+*.test.mjs
+test.mjs
+outputs
+work
+android-tv

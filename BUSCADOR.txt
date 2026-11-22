@@ -1,0 +1,11 @@
+El buscador muestra canciones de YouTube con miniatura, titulo, canal y boton Agregar.
+Para activarlo:
+1. Abre https://console.cloud.google.com/ y crea o selecciona un proyecto.
+2. En APIs y servicios > Biblioteca, habilita YouTube Data API v3.
+3. En Credenciales, crea una clave de API y restringela a YouTube Data API v3.
+4. Copia .env.example como .env en esta carpeta.
+5. Escribe la clave despues de YOUTUBE_API_KEY= y guarda.
+6. Ejecuta detener.bat e iniciar.bat. Recarga la pagina.
+La clave solo se utiliza en el servidor; no se entrega a los invitados.
+Sin clave puedes usar Buscar en YouTube y pegar un enlace para agregarlo.
+La API tiene una cuota de uso. Se busca al pulsar Buscar y se guardan resultados durante 5 minutos para reducir consultas.

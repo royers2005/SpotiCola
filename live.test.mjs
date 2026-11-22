@@ -1,0 +1,41 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {mkdtempSync,writeFileSync,existsSync,readdirSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {once} from 'node:events';import {request} from 'node:http';import {database,createLocalServer,createLive} from './local.mjs';import {passwordRecord} from './dist/server/index.js';
+async function start(t,options={}){delete process.env.PUBLIC_URL;const dir=mkdtempSync(join(tmpdir(),'spoticola-live-')),authPath=join(dir,'auth.json'),mediaDir=join(dir,'media');writeFileSync(authPath,JSON.stringify(await passwordRecord('Live-admin-2026!')));const DB=database(),live=createLive({DB,heartbeatMs:40,recheckEvery:1,...options});const server=createLocalServer({DB,authPath,mediaDir,live}).listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>{server.closeAllConnections();server.close()});const base='http://127.0.0.1:'+server.address().port;
+ const call=async(path,body,headers={})=>{const r=await fetch(base+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...headers},...(body?{body:JSON.stringify(body)}:{})});return {status:r.status,data:await r.json().catch(()=>null),headers:r.headers}};
+ const cookie=(await fetch(base+'/api/account/register',{method:'POST',body:JSON.stringify({username:'envivo'+Math.random().toString(36).slice(2,8),password:'Live-user-2026!'})})).headers.get('set-cookie').split(';')[0];
+ const room=(await call('/api/rooms',{name:'En vivo'},{Cookie:cookie})).data;return {base,call,cookie,room,DB,mediaDir,live}}
+// Lee eventos SSE hasta encontrar `name` o agotar el tiempo.
+function listen(base,path,headers){const controller=new AbortController(),events=[];const ready=fetch(base+path,{headers,signal:controller.signal}).then(async r=>{if(!r.ok)return r.status;(async()=>{const reader=r.body.pipeThrough(new TextDecoderStream()).getReader();let buf='';try{for(;;){const {value,done}=await reader.read();if(done)break;buf+=value;let i;while((i=buf.indexOf('\n\n'))>=0){const block=buf.slice(0,i);buf=buf.slice(i+2);const line=block.split('\n').find(l=>l.startsWith('event:'));if(line)events.push(line.slice(6).trim())}}}catch{}events.push('closed')})();return r.status});
+ return {ready,events,close:()=>controller.abort(),async waitFor(name,ms=2000){const end=Date.now()+ms;while(Date.now()<end){if(events.includes(name))return true;await new Promise(r=>setTimeout(r,10))}return false}}}
+test('SSE: avisa los cambios de la sala sin exponer la cabecera interna',async t=>{const s=await start(t);
+ const anonymous=listen(s.base,'/api/rooms/'+s.room.id+'/events',{});assert.equal(await anonymous.ready,401);
+ const stream=listen(s.base,'/api/rooms/'+s.room.id+'/events',{Cookie:s.cookie});assert.equal(await stream.ready,200);
+ const added=await s.call('/api/rooms/'+s.room.id+'/songs',{video:'M7lc1UVf-VE',title:'Tema'},{Cookie:s.cookie});assert.equal(added.status,201);assert.equal(added.headers.get('x-spoticola-notify'),null);
+ assert.ok(await stream.waitFor('room'));stream.close();
+});
+test('SSE: la pantalla se entera de su vinculación y de la música de su sala',async t=>{const s=await start(t),token=crypto.randomUUID();const hello=(await s.call('/api/screens/hello',{model:'TV'},{'X-Screen-Token':token})).data;
+ const stream=listen(s.base,'/api/screens/events',{'X-Screen-Token':token});assert.equal(await stream.ready,200);
+ await s.call('/api/account/screens/pair',{code:hello.code,roomId:s.room.id},{Cookie:s.cookie});assert.ok(await stream.waitFor('screen'));
+ await s.call('/api/rooms/'+s.room.id+'/songs',{video:'M7lc1UVf-VE',title:'Tema'},{Cookie:s.cookie});assert.ok(await stream.waitFor('room'));stream.close();
+});
+test('SSE: al cancelar la invitación el teléfono recibe el aviso y luego se corta',async t=>{const s=await start(t),device=crypto.randomUUID();await s.call('/api/rooms/'+s.room.id+'/join',{invite:s.room.invite.token},{'X-Device-Token':device});
+ const stream=listen(s.base,'/api/rooms/'+s.room.id+'/events',{'X-Device-Token':device});assert.equal(await stream.ready,200);
+ await s.call('/api/rooms/'+s.room.id+'/invite-cancel',{},{Cookie:s.cookie});assert.ok(await stream.waitFor('room'));assert.ok(await stream.waitFor('revoked'));assert.ok(await stream.waitFor('closed'));assert.equal(s.live.connections,0);
+});
+test('biblioteca: valida formato y tamaño, sirve por partes y borra el archivo',async t=>{const s=await start(t);const upload=(bytes,headers={})=>fetch(s.base+'/api/account/media/upload',{method:'POST',headers:{Cookie:s.cookie,'X-File-Name':encodeURIComponent('Promo ñ.png'),...headers},body:bytes});
+ const png=Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),Buffer.alloc(200,7)]);
+ assert.equal((await fetch(s.base+'/api/account/media/upload',{method:'POST',body:png})).status,401);
+ assert.equal((await upload(Buffer.from('esto no es un video ni una imagen'))).status,415);
+ const big=await new Promise((resolve,reject)=>{const req=request(s.base+'/api/account/media/upload',{method:'POST',headers:{Cookie:s.cookie,'Content-Length':String(200*1024*1024)}},res=>{res.resume();resolve(res.statusCode)});req.on('error',reject);req.write(png)});assert.equal(big,413);
+ const ok=await upload(png);assert.equal(ok.status,201);const media=(await ok.json()).media;assert.equal(media.type,'image/png');assert.equal(media.name,'Promo ñ.png');assert.equal(media.size,png.length);
+ const list=(await s.call('/api/account/media',undefined,{Cookie:s.cookie})).data;assert.equal(list.media.length,1);assert.equal(list.used,png.length);
+ const part=await fetch(s.base+media.url,{headers:{Range:'bytes=0-7'}});assert.equal(part.status,206);assert.equal(part.headers.get('content-range'),'bytes 0-7/'+png.length);assert.deepEqual(Buffer.from(await part.arrayBuffer()),png.subarray(0,8));
+ const whole=await fetch(s.base+media.url);assert.equal(whole.status,200);assert.equal(whole.headers.get('content-type'),'image/png');
+ const token=crypto.randomUUID(),hello=(await s.call('/api/screens/hello',{},{'X-Screen-Token':token})).data;const pair=(await s.call('/api/account/screens/pair',{code:hello.code,roomId:s.room.id},{Cookie:s.cookie})).data;
+ assert.equal((await s.call('/api/account/screens/'+pair.id,{source:'media',mediaId:media.id},{Cookie:s.cookie})).status,200);const screen=(await s.call('/api/screens/state',undefined,{'X-Screen-Token':token})).data;assert.equal(screen.source,'media');assert.equal(screen.media.url,media.url);
+ assert.equal((await s.call('/api/account/media/'+media.id+'/delete',{},{Cookie:s.cookie})).status,200);assert.equal((await fetch(s.base+media.url)).status,404);assert.equal(readdirSync(s.mediaDir).length,0);
+ assert.equal((await s.call('/api/screens/state',undefined,{'X-Screen-Token':token})).data.source,'room','al borrar el video la TV vuelve a la música');
+});
+test('túnel de Cloudflare: los intentos se cuentan por la IP real del visitante',async t=>{const s=await start(t);const login=ip=>s.call('/api/admin/login',{password:'incorrecta'},{'CF-Connecting-IP':ip});
+ for(let i=0;i<10;i++)assert.equal((await login('203.0.113.7')).status,401);assert.equal((await login('203.0.113.7')).status,429);assert.equal((await login('198.51.100.20')).status,401,'otro visitante no queda bloqueado');
+ assert.equal((await s.call('/api/admin/login',{password:'Live-admin-2026!'},{'CF-Connecting-IP':'198.51.100.20'})).status,200);
+});

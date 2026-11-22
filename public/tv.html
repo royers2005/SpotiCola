@@ -1,0 +1,26 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#110e1c"><link rel="icon" href="/icon.svg"><title>SpotiCola TV</title>
+<style>
+:root{color-scheme:dark;--bg:#110e1c;--panel:#1d182c;--line:#383047;--lime:#c1a0ff;--muted:#b1a6c4}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;color:#f3f5eb;font-family:'DM Sans',system-ui,sans-serif;overflow:hidden;cursor:none}
+.layer{position:fixed;inset:0;display:grid;place-items:center}.layer[hidden]{display:none}
+#player,#player iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+#media video,#media img{width:100%;height:100%;object-fit:contain;background:#000}
+.card{background:var(--bg);text-align:center;padding:5vh 6vw;display:grid;gap:2.2vh;place-items:center;width:100%;height:100%;align-content:center}
+.brand{font:700 3.2vh 'Space Grotesk',system-ui,sans-serif;display:flex;gap:1.2vh;align-items:center;justify-content:center}.mark{display:inline-grid;place-items:center;background:var(--lime);color:#110e1c;width:5vh;height:5vh;border-radius:50%;font-size:4vh}
+.eyebrow{color:var(--lime);font-weight:700;letter-spacing:.3vh;font-size:1.8vh;margin:0}
+h1{font:700 6vh/1.1 'Space Grotesk',system-ui,sans-serif;margin:0}p{margin:0;color:var(--muted);font-size:2.4vh;max-width:70vw;line-height:1.5}
+#code{font:700 13vh 'Space Grotesk',ui-monospace,monospace;letter-spacing:1.2vh;color:var(--lime);background:var(--panel);border:.3vh solid var(--line);border-radius:3vh;padding:2vh 5vh;margin:1vh 0}
+#info{position:fixed;left:3vw;right:3vw;bottom:4vh;display:flex;gap:3vh;align-items:center;background:rgba(17,21,16,.86);border:1px solid var(--line);border-radius:2vh;padding:2vh 3vh;transition:opacity .8s;font-size:2.4vh}
+#info.hide{opacity:0}#info strong{font:600 3vh 'Space Grotesk',system-ui,sans-serif;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#info small{color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#info .room{color:var(--lime);font-weight:700;letter-spacing:.2vh;font-size:1.7vh;text-transform:uppercase}#info>div{min-width:0;flex:1}
+#notice{position:fixed;top:3vh;right:3vw;background:rgba(17,21,16,.92);border:1px solid var(--line);border-radius:1.5vh;padding:1.4vh 2.2vh;font-size:2vh;max-width:45vw}#notice[hidden]{display:none}
+#unmute{position:fixed;inset:0;background:transparent;border:0;cursor:pointer}#unmute[hidden]{display:none}
+</style></head><body>
+<div id="player-wrap" class="layer" hidden><div id="player"></div></div>
+<div id="media" class="layer" hidden></div>
+<section id="pair" class="layer" hidden><div class="card"><div class="brand"><span class="mark">≋</span> SpotiCola</div><p class="eyebrow">VINCULA ESTA PANTALLA</p><div id="code" aria-live="polite">······</div><p>En tu celular abre <strong>SpotiCola → Configurar → Televisores y tótems</strong> y escribe este código.</p><p id="pair-model"></p></div></section>
+<section id="idle" class="layer" hidden><div class="card"><div class="brand"><span class="mark">≋</span> SpotiCola</div><p class="eyebrow" id="idle-eyebrow">PANTALLA VINCULADA</p><h1 id="idle-title">Esperando música</h1><p id="idle-text"></p></div></section>
+<div id="info" class="hide" aria-live="polite"><div><span class="room" id="info-room"></span><strong id="info-title"></strong><small id="info-next"></small></div></div>
+<div id="notice" role="status" hidden></div>
+<button id="unmute" type="button" hidden aria-label="Activar sonido"></button>
+<script src="/tv.js"></script>
+</body></html>

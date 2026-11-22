@@ -1,0 +1,3 @@
+CREATE TABLE search_result_tracks(search_id TEXT NOT NULL REFERENCES search_events(id),video_id TEXT NOT NULL,position INTEGER NOT NULL,PRIMARY KEY(search_id,video_id));
+CREATE INDEX result_tracks_video ON search_result_tracks(video_id);
+INSERT OR IGNORE INTO search_result_tracks(search_id,video_id,position) SELECT e.id,json_extract(j.value,'$.video'),CAST(j.key AS INTEGER) FROM search_events e JOIN shared_search_results s ON s.normalized=e.normalized JOIN json_each(s.results,'$.items') j WHERE e.status_code=200 AND CAST(j.key AS INTEGER)<3 AND e.at>=s.created AND json_extract(j.value,'$.video') IS NOT NULL;
