@@ -16,3 +16,15 @@ test('sin lista automática pendiente, los pedidos se agregan al final en orden'
  for(const [v,t] of [['aaaaaaaaaaa','Uno'],['bbbbbbbbbbb','Dos'],['ccccccccccc','Tres']])await f.call(r+'/songs',{video:v,title:t},f.cookie);
  const d=(await f.call(r,undefined,f.cookie)).data;assert.deepEqual(d.queue.map(s=>s.title),['Uno','Dos','Tres']);
 });
+test('arrastrar reordena la lista y "siguiente" respeta el nuevo orden',async()=>{const f=await fixture(),r='rooms/'+f.room;
+ for(const [video,title] of [['aaaaaaaaaaa','A'],['bbbbbbbbbbb','B'],['ccccccccccc','C'],['ddddddddddd','D']]){f.advance(10);await f.call(r+'/songs',{video,title},f.cookie)}
+ const titles=async()=>(await f.call(r,undefined,f.cookie)).data.queue.map(s=>s.title);const id=async t=>(await f.call(r,undefined,f.cookie)).data.queue.find(s=>s.title===t).id;
+ await f.call(r+'/next',{},f.cookie);assert.equal((await f.call(r,undefined,f.cookie)).data.current.title,'A');
+ assert.equal((await f.call(r+'/move-song',{songId:await id('D'),beforeId:await id('B')},f.cookie)).status,200);assert.deepEqual(await titles(),['A','D','B','C']);
+ assert.equal((await f.call(r+'/move-song',{songId:await id('A'),beforeId:null},f.cookie)).status,200);assert.deepEqual(await titles(),['D','B','C','A']);
+ const d=(await f.call(r,undefined,f.cookie)).data;assert.equal(d.current.title,'A');assert.equal(d.current.created,d.queue.at(-1).created,'la canción actual conserva su posición nueva');
+ assert.equal((await f.call(r+'/move-song',{songId:await id('B'),beforeId:null},f.cookie)).status,200);assert.deepEqual(await titles(),['D','C','A','B']);
+ await f.call(r+'/next',{},f.cookie);assert.equal((await f.call(r,undefined,f.cookie)).data.current.title,'B','siguiente respeta el nuevo orden');
+ f.advance(10);await f.call(r+'/songs',{video:'eeeeeeeeeee',title:'E'},f.cookie);assert.equal((await titles()).at(-1),'E','las nuevas van al final');
+ assert.equal((await f.call(r+'/move-song',{songId:crypto.randomUUID(),beforeId:null},f.cookie)).status,409);assert.equal((await f.call(r+'/move-song',{songId:'x'},f.cookie)).status,400);
+});

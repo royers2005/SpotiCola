@@ -64,7 +64,7 @@ public class MainActivity extends Activity {
 
     private static final String PREFS = "spoticola";
     private static final long RETRY_MS = 15000;
-    private static final long UPDATE_CHECK_MS = 6 * 60 * 60 * 1000L; // cada 6 horas
+    private static final long UPDATE_CHECK_MS = 60 * 60 * 1000L;     // cada hora
     private static final long UNLOCK_HOLD_MS = 5000;                  // mantener 5 s para pedir el PIN
     private static final long RELOCK_MS = 10 * 60 * 1000L;            // tras desbloquear con PIN, se vuelve a bloquear a los 10 min
     private static final long TV_EXIT_KIOSK_MS = 10000;               // en /tv sin volver a /totem: el rol cambió

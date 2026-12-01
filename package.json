@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test test.mjs service.test.mjs search.test.mjs player.test.mjs second-key.test.mjs select.test.mjs origin.test.mjs insights.test.mjs catalog.test.mjs mobile-search.test.mjs one-click.test.mjs discovery.test.mjs queue-order.test.mjs invites.test.mjs screens.test.mjs live.test.mjs",
+    "test": "node --test test.mjs service.test.mjs search.test.mjs player.test.mjs second-key.test.mjs select.test.mjs origin.test.mjs insights.test.mjs catalog.test.mjs mobile-search.test.mjs one-click.test.mjs discovery.test.mjs queue-order.test.mjs invites.test.mjs screens.test.mjs live.test.mjs admin-password.test.mjs",
     "dev": "node local.mjs",
     "start": "node local.mjs",
     "setup-admin": "node configure-admin.mjs"

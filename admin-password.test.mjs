@@ -1,0 +1,13 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {handle,passwordRecord} from './worker.js';import {database} from './local.mjs';
+test('el administrador cambia la contraseña de una cuenta y cierra sus sesiones',async()=>{const DB=database(),ADMIN_AUTH=await passwordRecord('Admin-clave-2026!'),now=Date.UTC(2026,10,22,12);
+ const call=async(path,body,cookie='')=>{const r=await handle(new Request('https://admin.test/api/'+path,{method:body?'POST':'GET',headers:cookie?{Cookie:cookie}:{},...(body?{body:JSON.stringify(body)}:{})}),{DB,ADMIN_AUTH,CLIENT_IP:crypto.randomUUID()},now);return {status:r.status,data:await r.json(),cookie:r.headers.get('Set-Cookie')?.split(';')[0]}};
+ const session=(await call('account/register',{username:'calvette',password:'Vieja-clave-2026!'})).cookie;assert.equal((await call('account/session',undefined,session)).data.authenticated,true);
+ const admin=(await call('admin/login',{password:'Admin-clave-2026!'})).cookie;const id=(await call('admin/users',undefined,admin)).data.users[0].id;
+ assert.equal((await call('admin/users/'+id+'/password',{password:'Nueva-clave-2026!'})).status,401,'sin sesión de administrador');
+ assert.equal((await call('admin/users/'+id+'/password',{password:'corta'},admin)).status,400);
+ assert.equal((await call('admin/users/'+crypto.randomUUID()+'/password',{password:'Nueva-clave-2026!'},admin)).status,404);
+ assert.equal((await call('admin/users/'+id+'/password',{password:'Nueva-clave-2026!'},admin)).status,200);
+ assert.equal((await call('account/session',undefined,session)).data.authenticated,false,'la sesión anterior se cierra');
+ assert.equal((await call('account/login',{username:'calvette',password:'Vieja-clave-2026!'})).status,401);
+ assert.equal((await call('account/login',{username:'calvette',password:'Nueva-clave-2026!'})).status,200);
+});

@@ -25,7 +25,7 @@ test('una invitación nueva o cancelada expulsa a los teléfonos de la anterior'
 });
 test('permisos por sala: por defecto los invitados solo buscan y agregan',async()=>{const f=await fixture(),d=crypto.randomUUID();await f.call(f.p+'/join',{invite:f.room.invite.token},{device:d});
  const added=await f.call(f.p+'/songs',{video:'M7lc1UVf-VE',title:'Uno'},{device:d});assert.equal(added.status,201);assert.equal(added.notify,'room:'+f.room.id);
- const state=(await f.call(f.p,undefined,{device:d})).data;assert.deepEqual(state.permissions,{skip:false,select:false,remove:false,playback:false,volume:false,playlist:false});
+ const state=(await f.call(f.p,undefined,{device:d})).data;assert.deepEqual(state.permissions,{skip:false,select:false,remove:false,reorder:false,playback:false,volume:false,playlist:false});
  for(const [action,body] of [['next',{}],['select',{songId:state.queue[0].id}],['remove-song',{songId:state.queue[0].id}],['control',{playing:true}],['control',{volume:10}],['playlist-add',{playlistId:'auto:today'}]]){const r=await f.call(f.p+'/'+action,body,{device:d});assert.equal(r.status,403,action);assert.equal(r.data.code,'NOT_ALLOWED')}
  assert.equal((await f.call(f.p+'/permissions',{guest:{skip:true,volume:true}},{device:d})).status,403);
  assert.equal((await f.call(f.p+'/permissions',{guest:{skip:true,volume:true,extra:true}},{cookie:f.owner})).status,200);

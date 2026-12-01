@@ -35,6 +35,9 @@ test('tótem: funciona sin invitación, con sus propios permisos y PIN de salida
  await f.call(p+'/invite-cancel',{},{cookie:f.owner});const state=await f.call(p,undefined,{screen:kiosk.token});assert.equal(state.status,200);assert.equal(state.data.isKiosk,true);
  assert.equal((await f.call(p+'/songs',{video:'aaaaaaaaaaa',title:'Desde el tótem'},{screen:kiosk.token})).status,201);assert.equal((await f.call(p+'/next',{},{screen:kiosk.token})).status,403);
  await f.call(p+'/permissions',{kiosk:{skip:true}},{cookie:f.owner});assert.equal((await f.call(p+'/next',{},{screen:kiosk.token})).status,200);
+ await f.call(p+'/songs',{video:'bbbbbbbbbbb',title:'Segunda'},{screen:kiosk.token});const q=(await f.call(p,undefined,{screen:kiosk.token})).data.queue;const move={songId:q.at(-1).id,beforeId:q[0].id};
+ assert.equal((await f.call(p+'/move-song',move,{screen:kiosk.token})).status,403,'reordenar requiere permiso');await f.call(p+'/permissions',{kiosk:{skip:true,reorder:true}},{cookie:f.owner});
+ assert.equal((await f.call(p+'/move-song',move,{screen:kiosk.token})).status,200);assert.equal((await f.call(p,undefined,{screen:kiosk.token})).data.queue[0].title,'Segunda');
  assert.equal((await f.call('rooms/'+f.floor2.id,undefined,{screen:kiosk.token})).status,403,'solo su sala');
  const sameBrowser=await f.call(p,undefined,{screen:kiosk.token,cookie:f.owner});assert.equal(sameBrowser.data.isKiosk,true);assert.equal(sameBrowser.data.permissions.remove,false,'con la sesión del dueño abierta, el tótem sigue con sus permisos');
  assert.equal((await f.call('screens/ended',{songId:'x'},{screen:kiosk.token})).data.skipped,false,'un tótem no avanza la música');
